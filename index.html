@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Rice Issue Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Courier New',monospace;background:#020602;color:#c8e6c9;min-height:100vh;font-size:13px;overscroll-behavior:none;}
+
+.hdr{background:#040d04;padding:9px 12px 7px;border-bottom:2px solid #00e676;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.8);}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;}
+.hdr h1{font-size:13px;color:#00e676;letter-spacing:2px;font-weight:700;text-shadow:0 0 8px rgba(0,230,118,.3);}
+.hdr-sub{font-size:9px;color:#4a8a4a;margin-top:2px;letter-spacing:1px;}
+.bw-badge{background:#061006;border:1px solid #1a4a1a;border-radius:4px;padding:3px 8px;font-size:9px;color:#5aaa5a;cursor:pointer;white-space:nowrap;flex-shrink:0;font-weight:700;}
+.asdot{width:6px;height:6px;border-radius:50%;background:#00e676;display:inline-block;margin-left:5px;opacity:0;}
+.asdot.flash{animation:asfx .7s ease forwards;}
+@keyframes asfx{0%{opacity:1;transform:scale(2.2)}100%{opacity:0;transform:scale(1)}}
+
+.soc-bar{display:grid;grid-template-columns:repeat(3,1fr);background:#020602;border-bottom:1px solid #0d1f0d;}
+.sbtn{padding:9px 4px;text-align:center;font-size:10px;font-weight:700;cursor:pointer;color:#2a5a2a;border-bottom:3px solid transparent;letter-spacing:.5px;}
+.sbtn.on{color:#00e676;border-bottom-color:#00e676;background:#040d04;}
+
+.allot-box{background:#040d04;padding:8px 12px;border-bottom:1px solid #0d1f0d;}
+.a-lbl{font-size:8px;color:#5aaa5a;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;font-weight:700;}
+.allot-box>input{width:100%;background:#061006;border:1px solid #00e676;border-radius:6px;color:#ffd600;font-size:17px;font-weight:700;padding:7px 10px;font-family:'Courier New',monospace;outline:none;}
+.allot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;}
+.ag{background:#061006;border-radius:4px;padding:5px 3px;text-align:center;border:1px solid #0f2a0f;}
+.ag-l{font-size:7px;color:#5aaa5a;text-transform:uppercase;font-weight:700;}
+.ag-v{font-size:12px;font-weight:700;margin-top:2px;}
+
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);background:#020602;border-bottom:1px solid #0d1f0d;}
+.stat{padding:6px 3px;text-align:center;border-right:1px solid #0d1f0d;}
+.stat:last-child{border:none;}
+.stat-l{font-size:7px;color:#5aaa5a;text-transform:uppercase;font-weight:700;}
+.stat-v{font-size:11px;font-weight:700;margin-top:2px;}
+
+.pages{display:flex;background:#020602;border-bottom:2px solid #0d1f0d;}
+.ptab{flex:1;padding:9px 2px;text-align:center;font-size:10px;font-weight:700;cursor:pointer;color:#2a5a2a;border-bottom:3px solid transparent;letter-spacing:.5px;}
+.ptab.on{color:#00e676;border-bottom-color:#00e676;background:#040d04;}
+
+.pg{display:none;padding:8px 8px 90px;}
+.pg.on{display:block;}
+
+/* FPS */
+.fps-wrap{margin-bottom:4px;}
+.fps-row{display:flex;align-items:center;gap:5px;padding:9px 10px;background:#061006;border-radius:7px;cursor:pointer;border:1px solid #0f2a0f;}
+.fps-row.open{border-color:#00e676;border-radius:7px 7px 0 0;border-bottom-color:transparent;background:#091509;}
+.fps-sl{font-size:10px;color:#3a7a3a;width:20px;flex-shrink:0;font-weight:700;}
+.fps-n{font-size:11px;font-weight:700;color:#aad4aa;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fps-q{font-size:10px;color:#ffd600;width:52px;text-align:right;flex-shrink:0;font-weight:700;}
+.tag{font-size:8px;font-weight:700;padding:3px 6px;border-radius:3px;flex-shrink:0;letter-spacing:.3px;}
+.tag-d{background:#061e06;color:#00e676;border:1px solid #1a5a1a;}
+.tag-p{background:#1e0e00;color:#ff9100;border:1px solid #5a3000;}
+.tag-n{background:#111;color:#666;border:1px solid #222;}
+
+/* PANEL */
+.panel{display:none;background:#091509;padding:12px 10px 10px;border:1px solid #00e676;border-top:none;border-radius:0 0 7px 7px;margin-bottom:4px;}
+.panel.on{display:block;}
+.panel-hdr{font-size:11px;color:#00e676;font-weight:700;margin-bottom:8px;letter-spacing:1px;}
+
+/* REMAIN BAR */
+.rb{border-radius:8px;padding:12px 10px;margin-bottom:10px;text-align:center;}
+.rb-green{background:#020e02;border:2px solid #00e676;box-shadow:0 0 14px rgba(0,230,118,.12);}
+.rb-red  {background:#0e0202;border:2px solid #f44336;box-shadow:0 0 14px rgba(244,67,54,.12);}
+.rb-gold {background:#0e0b00;border:2px solid #ffd600;box-shadow:0 0 14px rgba(255,214,0,.12);}
+.rb-grey {background:#080808;border:2px solid #2a2a2a;}
+.rb-lbl{font-size:8px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:3px;}
+.rb-green .rb-lbl{color:#00e676;}
+.rb-red   .rb-lbl{color:#f44336;}
+.rb-gold  .rb-lbl{color:#ffd600;}
+.rb-grey  .rb-lbl{color:#444;}
+.rb-val{font-size:34px;font-weight:700;line-height:1.1;letter-spacing:1px;}
+.rb-green .rb-val{color:#00e676;text-shadow:0 0 18px rgba(0,230,118,.55);}
+.rb-red   .rb-val{color:#f44336;text-shadow:0 0 18px rgba(244,67,54,.45);}
+.rb-gold  .rb-val{color:#ffd600;text-shadow:0 0 18px rgba(255,214,0,.45);}
+.rb-grey  .rb-val{color:#555;}
+.rb-sub{font-size:9px;margin-top:5px;font-weight:700;}
+.rb-green .rb-sub{color:#3aaa3a;}
+.rb-red   .rb-sub{color:#aa3a3a;}
+.rb-gold  .rb-sub{color:#aa8800;}
+.rb-grey  .rb-sub{color:#333;}
+
+.allot-row{display:flex;gap:6px;margin-bottom:8px;align-items:center;}
+.allot-row input{flex:1;background:#061006;border:1px solid #ffd600;border-radius:5px;color:#ffd600;font-size:15px;font-weight:700;padding:7px 8px;font-family:'Courier New',monospace;outline:none;}
+.allot-row span{font-size:10px;color:#5aaa5a;font-weight:700;}
+
+.bag-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-bottom:3px;}
+.bag-cell{background:#061006;border-radius:5px;padding:5px 2px;text-align:center;border:1px solid #0f2a0f;}
+.bag-cell.has-val{border-color:#1a5a1a;}
+.bag-lbl{font-size:8px;color:#ffd600;margin-bottom:3px;font-weight:700;}
+.bag-cell input{width:100%;background:#020602;border:1px solid #0d1f0d;border-radius:3px;color:#00e676;font-size:13px;font-weight:700;padding:5px 1px;text-align:center;font-family:'Courier New',monospace;outline:none;}
+.bag-cell input:focus{border-color:#00e676;background:#040d04;}
+.bag-net{font-size:8px;color:#3aaa3a;margin-top:2px;font-weight:700;}
+.row-sum{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px;padding:4px 7px;background:#061006;border-radius:4px;margin-bottom:5px;font-size:9px;color:#5aaa5a;border:1px solid #0f2a0f;}
+.row-sum b{color:#c8e6c9;}
+.add-row{width:100%;padding:8px;background:none;border:1px dashed #1a4a1a;border-radius:5px;color:#3a8a3a;font-size:10px;font-weight:700;cursor:pointer;font-family:'Courier New',monospace;margin-bottom:10px;}
+
+.totals-box{background:#020602;border-radius:7px;padding:10px;border:1px solid #0f2a0f;margin-bottom:10px;}
+.tot-row{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid #061006;font-size:11px;}
+.tot-row:last-child{border:none;font-size:13px;font-weight:700;padding-top:8px;}
+.tot-lbl{color:#7acc7a;font-weight:700;}
+
+.act-row{display:flex;gap:5px;}
+.btn-cp{flex:1;padding:10px;background:#061006;border:1px solid #ffd600;border-radius:7px;color:#ffd600;font-size:11px;font-weight:700;cursor:pointer;font-family:'Courier New',monospace;}
+.btn-cl{padding:10px 14px;background:#0e0202;border:1px solid #f44336;border-radius:7px;color:#f44336;font-size:11px;font-weight:700;cursor:pointer;font-family:'Courier New',monospace;}
+
+/* HISTORY */
+.hist-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.hist-ttl{color:#00e676;font-size:11px;font-weight:700;}
+.clr-btn{background:#0e0202;border:1px solid #f44336;border-radius:4px;color:#f44336;font-size:10px;padding:5px 10px;cursor:pointer;font-family:'Courier New',monospace;font-weight:700;}
+.hcard{background:#040d04;border-radius:8px;padding:10px;margin-bottom:6px;border:1px solid #1a4a1a;border-left:3px solid #00e676;}
+.hcard-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.hcard-n{font-size:11px;font-weight:700;color:#00e676;}
+.hcard-d{font-size:9px;color:#4a8a4a;margin-top:2px;}
+.hcard-r{text-align:right;}
+.hcard-q{font-size:15px;font-weight:700;color:#ffd600;}
+.hcard-net{font-size:10px;color:#00e676;margin-top:2px;font-weight:700;}
+.hcard-det{font-size:10px;color:#4a8a4a;margin-top:6px;padding-top:5px;border-top:1px solid #0d1f0d;}
+/* DELETE BUTTON — large tap target, clear red */
+.del-btn{display:inline-block;margin-top:8px;background:#200000;border:2px solid #f44336;border-radius:5px;color:#ff5252;font-size:11px;font-weight:700;padding:7px 18px;cursor:pointer;font-family:'Courier New',monospace;-webkit-tap-highlight-color:rgba(244,67,54,.2);}
+
+.acard{background:#040d04;border-radius:7px;padding:10px;margin-bottom:8px;border:1px solid #0d1f0d;}
+.acard-ttl{font-size:11px;color:#ffd600;font-weight:700;margin-bottom:10px;letter-spacing:1px;}
+.a-inp{width:100%;background:#061006;border:1px solid #0f2a0f;border-radius:5px;color:#c8e6c9;font-size:13px;padding:8px;font-family:'Courier New',monospace;outline:none;margin-bottom:8px;}
+.a-inp:focus{border-color:#ffd600;}
+select.a-inp option{background:#061006;}
+.btn-gold{width:100%;padding:10px;background:#ffd600;border:none;border-radius:7px;color:#000;font-size:12px;font-weight:700;cursor:pointer;font-family:'Courier New',monospace;}
+.saved-item{display:flex;justify-content:space-between;align-items:center;padding:8px;background:#061006;border-radius:5px;margin-bottom:4px;border:1px solid #0f2a0f;}
+.si-del{background:#0e0202;border:1px solid #f44336;border-radius:3px;color:#f44336;font-size:9px;padding:5px 10px;cursor:pointer;font-family:'Courier New',monospace;font-weight:700;}
+.empty{text-align:center;color:#2a6a2a;padding:30px;font-size:11px;}
+
+.bw-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;align-items:center;justify-content:center;}
+.bw-modal.on{display:flex;}
+.bw-card{background:#040d04;border:2px solid #00e676;border-radius:10px;padding:20px;width:88%;max-width:340px;}
+.bw-card h3{color:#00e676;font-size:13px;margin-bottom:12px;font-weight:700;}
+.bw-card input{width:100%;background:#061006;border:1px solid #ffd600;border-radius:5px;color:#ffd600;font-size:18px;font-weight:700;padding:10px;font-family:'Courier New',monospace;outline:none;margin-bottom:10px;}
+.bw-save{width:100%;padding:10px;background:#00e676;border:none;border-radius:7px;color:#000;font-size:12px;font-weight:700;cursor:pointer;font-family:'Courier New',monospace;}
+
+.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#00e676;color:#000;padding:8px 22px;border-radius:20px;font-size:11px;font-weight:700;z-index:999;white-space:nowrap;box-shadow:0 2px 16px rgba(0,230,118,.5);}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-row">
+    <div>
+      <h1>🌾 RICE ISSUE TRACKER<span class="asdot" id="asdot"></span></h1>
+      <div class="hdr-sub" id="hdr-sub">ROHMORIA · TOTAL RICE</div>
+    </div>
+    <div class="bw-badge" onclick="openBW()">⚖️ <span id="bw-show">0.580</span>kg/bag</div>
+  </div>
+</div>
+
+<div class="soc-bar">
+  <div class="sbtn on" onclick="setSoc('ROHMORIA',this)">ROHMORIA</div>
+  <div class="sbtn" onclick="setSoc('BOKUL',this)">BOKUL</div>
+  <div class="sbtn" onclick="setSoc('DWCCS',this)">DWCCS</div>
+</div>
+
+<div class="allot-box">
+  <div class="a-lbl">Monthly Allotment (Quintals) — <span id="mon-lbl"></span></div>
+  <input type="number" id="allot-inp" placeholder="0.000" step="0.001" inputmode="decimal" oninput="onAllotChange()">
+  <div class="allot-grid">
+    <div class="ag"><div class="ag-l">Allotment</div><div class="ag-v" style="color:#40c4ff;" id="ai-a">—</div></div>
+    <div class="ag"><div class="ag-l">Issued</div><div class="ag-v" style="color:#ff9100;" id="ai-i">—</div></div>
+    <div class="ag"><div class="ag-l">Balance</div><div class="ag-v" id="ai-b">—</div></div>
+    <div class="ag"><div class="ag-l">~Bags</div><div class="ag-v" style="color:#ffd600;" id="ai-bg">—</div></div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-l">Bags</div><div class="stat-v" style="color:#ffd600;" id="st-b">0</div></div>
+  <div class="stat"><div class="stat-l">Gross</div><div class="stat-v" style="color:#40c4ff;" id="st-g">0.00</div></div>
+  <div class="stat"><div class="stat-l">Deducted</div><div class="stat-v" style="color:#ff9100;" id="st-d">0.00</div></div>
+  <div class="stat"><div class="stat-l">Net Q</div><div class="stat-v" style="color:#00e676;" id="st-n">0.000</div></div>
+</div>
+
+<div class="pages">
+  <div class="ptab on" id="pt-issue" onclick="swPg('issue')">📦 ISSUE</div>
+  <div class="ptab" id="pt-history" onclick="swPg('history')">📋 HISTORY</div>
+  <div class="ptab" id="pt-admin" onclick="swPg('admin')">⚙️ ADMIN</div>
+</div>
+
+<div class="pg on" id="pg-issue"><div id="fps-list"></div></div>
+
+<div class="pg" id="pg-history">
+  <div class="hist-bar">
+    <span class="hist-ttl" id="hist-ttl">History</span>
+    <button class="clr-btn" onclick="clrHist()">🗑 Clear All</button>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<div class="pg" id="pg-admin">
+  <div class="acard">
+    <div class="acard-ttl">⚙️ SET MONTHLY ALLOTMENT</div>
+    <div class="a-lbl">SOCIETY</div>
+    <select class="a-inp" id="a-soc">
+      <option value="ROHMORIA">ROHMORIA</option>
+      <option value="BOKUL">BOKUL</option>
+      <option value="DWCCS">DWCCS</option>
+    </select>
+    <div class="a-lbl">MONTH</div>
+    <input class="a-inp" type="month" id="a-mon">
+    <div class="a-lbl">QUINTALS</div>
+    <input class="a-inp" type="number" id="a-qty" placeholder="0.000" step="0.001" inputmode="decimal">
+    <button class="btn-gold" onclick="saveAdm()">💾 SAVE ALLOTMENT</button>
+  </div>
+  <div class="acard">
+    <div class="acard-ttl">📋 SAVED ALLOTMENTS</div>
+    <div id="adm-list"></div>
+  </div>
+</div>
+
+<div class="bw-modal" id="bw-modal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="bw-card">
+    <h3>⚖️ Empty Bag Weight (kg)</h3>
+    <input type="number" id="bw-inp" value="0.580" step="0.001" inputmode="decimal">
+    <button class="bw-save" onclick="saveBW()">✅ SAVE</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var FPS={
+  ROHMORIA:["JADAB DUTTA","SUSHIL SAIKIA","DURLOV GOGOI","LAMBHESWAR CHATRADHARA","JURAN DAS","RANJAN DUTTA","APURBA KR. DAS","ANESWAR DAS","MIRA KURMI","AMIO GOHAIN","PRABIN SAIKIA","KANAKLATA SAIKIA","GOHEN GOGOI","PUNARAM KOUCH","NUMAL DANGORIA","PRABITRA GOHAIN","KAMESWAR CHETIA","BINU BORUAH","DIPEN GOGOI","REZINA MURAH","PARAMANANDA ENTERPRISE","SOBHA KESHARI","SUBAL KOIRI","UTPAL GOGOI","GHANAKANTA DUTTA","ATMARAM AGARWALA","JUWALA PRASAD DHAMUKA","REZINA BEGUM","DEEPJYOTI DAS","SUMADHAR DUTTA"],
+  BOKUL:["SWARGAJYOTI PATRA","DEBA KT. NEOG","BISWAJIT MECH","JOY PRAKASH SAH","GUBIN MECH","GUNA DHAR GOGOI","DIPAK GURUNG","JANAKLAL PATUWARI","SMTI. ACHALA KUMARI KESHRI","KARUNA BHAJU","NOOR HUSSAIN","TANBI AHMED","NUMAL GOGOI","TAHIR UDDIN AHMED","HIRA HAZARIKA","TIJEN CHETIA","PABAN MUNDA","JAYANTA HAZARIKA","NABIHUSSAIN","SALIM ULLAH SHAIKH","ABDUL KADIR","LENA CHETIA","BHADRA KT. GOHAIN","SAKHINA BEGUM","DINESH DAS","MANJUMANI PHUKAN","JITU KUMAR DAS","AJANTA HAZARIKA","MONUJ GOGOI","BHIKHAM CH JAIN"],
+  DWCCS:["SAMIR KR DEY","UTPAL SENGUPTA","M/S REE ENTERPRISE","NOOR RAHIM","MOLOY KANTI CHAKRABORTY","SRI MUKUNDA DAS","KRISHNA DEY","M/S LAXMI ENTERPRIESE","RAILWAY CONSUMER CO OP","KRISHNA & BISHNU DEBNATH","PRAKASH SHARMA"]
+};
+
+var S='ROHMORIA', openIdx=-1, BW=0.580;
+var SK='rit_final'; /* single storage key — same on GitHub Pages */
+
+/* ── STORAGE ── */
+function D(){try{return JSON.parse(localStorage.getItem(SK)||'{}');}catch(e){return{};}}
+function SD(d){try{localStorage.setItem(SK,JSON.stringify(d));flashDot();}catch(e){toast('⚠️ Storage full');}}
+
+function getAllot(soc,mon){var d=D();return(d.al&&d.al[soc+'|'+mon])||0;}
+function setAllot(soc,mon,v){var d=D();if(!d.al)d.al={};d.al[soc+'|'+mon]=v;SD(d);}
+function getHist(soc){var d=D();return(d.hi&&d.hi[soc])||[];}
+function setHist(soc,h){var d=D();if(!d.hi)d.hi={};d.hi[soc]=h;SD(d);}
+function getFD(soc,nm){var d=D();return(d.fd&&d.fd[soc+'~'+nm])||{al:0,rows:[[],[]]};}
+function setFD(soc,nm,v){var d=D();if(!d.fd)d.fd={};d.fd[soc+'~'+nm]=v;SD(d);}
+function getUIS(){var d=D();return d.uis||{soc:'ROHMORIA',open:-1,pg:'issue'};}
+function setUIS(o){var d=D();d.uis=o;SD(d);}
+
+/* ── HELPERS ── */
+function now(){var n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1);}
+function today(){var n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());}
+function pad(n){return String(n).padStart(2,'0');}
+function fmtM(m){if(!m)return'';var p=m.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(p[1])-1]+' '+p[0];}
+function cl(v){return parseFloat(String(v||'').replace(',',''))||0;}
+function fm(n){return(+n||0).toFixed(2);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function flashDot(){var d=document.getElementById('asdot');d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');}
+
+/* 1 Quintal = 100 kg */
+function calc(rows){
+  var bags=0,gKg=0,nKg=0;
+  (rows||[]).forEach(function(row){(row||[]).forEach(function(v){var k=parseFloat(v)||0;if(k>0){bags++;gKg+=k;nKg+=(k-BW);}});});
+  return{bags:bags,gKg:gKg,dKg:bags*BW,nKg:nKg,nQ:nKg/100};
+}
+
+/* ── BAG WEIGHT ── */
+function getBW(){return parseFloat(localStorage.getItem('rit_bw')||'0.580')||0.580;}
+function openBW(){document.getElementById('bw-inp').value=BW.toFixed(3);document.getElementById('bw-modal').classList.add('on');}
+function saveBW(){BW=parseFloat(document.getElementById('bw-inp').value)||0.580;localStorage.setItem('rit_bw',BW.toFixed(3));document.getElementById('bw-show').textContent=BW.toFixed(3);document.getElementById('bw-modal').classList.remove('on');refresh();toast('⚖️ Bag wt: '+BW.toFixed(3)+'kg');}
+
+/* ── SOC / REFRESH ── */
+function setSoc(s,el){S=s;document.querySelectorAll('.soc-bar .sbtn').forEach(function(b){b.classList.remove('on');});el.classList.add('on');openIdx=-1;saveUIS();refresh();}
+
+function refresh(){
+  var m=now();
+  document.getElementById('hdr-sub').textContent=S+' · TOTAL RICE · '+fmtM(m);
+  document.getElementById('mon-lbl').textContent=fmtM(m);
+  var al=getAllot(S,m);
+  document.getElementById('allot-inp').value=al?al:'';
+  updAllotInfo();updStats();renderFPS();
+}
+
+function onAllotChange(){
+  var v=cl(document.getElementById('allot-inp').value);
+  if(v>0)setAllot(S,now(),v);
+  updAllotInfo();
+  if(openIdx>=0)updRB(openIdx);
+}
+
+function updAllotInfo(){
+  var al=cl(document.getElementById('allot-inp').value);
+  var issued=getHist(S).filter(function(h){return h.m===now();}).reduce(function(s,h){return s+h.nQ;},0);
+  var bal=al-issued;
+  document.getElementById('ai-a').textContent=al?al.toFixed(3)+'Q':'—';
+  document.getElementById('ai-i').textContent=issued?issued.toFixed(3)+'Q':'0.000Q';
+  document.getElementById('ai-b').textContent=al?bal.toFixed(3)+'Q':'—';
+  document.getElementById('ai-b').style.color=bal<0?'#f44336':bal<al*0.15&&al>0?'#ff9100':'#00e676';
+  document.getElementById('ai-bg').textContent=bal>0?'~'+Math.round(bal*100/5):'—';
+}
+
+function updStats(){
+  var mh=getHist(S).filter(function(h){return h.m===now();});
+  document.getElementById('st-b').textContent=mh.reduce(function(s,h){return s+h.bags;},0);
+  document.getElementById('st-g').textContent=fm(mh.reduce(function(s,h){return s+h.gKg;},0))+'kg';
+  document.getElementById('st-d').textContent=fm(mh.reduce(function(s,h){return s+h.dKg;},0))+'kg';
+  document.getElementById('st-n').textContent=mh.reduce(function(s,h){return s+h.nQ;},0).toFixed(3)+'Q';
+}
+
+/* ── FPS LIST ── */
+function renderFPS(){
+  var html='';
+  FPS[S].forEach(function(nm,i){
+    var fh=getHist(S).filter(fu
